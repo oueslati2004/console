@@ -7,8 +7,10 @@ public class Main {
         while(true) {
             System.out.print("$ ");
             String string = sc.nextLine();
-            if(string.equals("exit")) {break;}
-            System.out.println(string + ": command not found ");
+            if(string.trim().substring(0, 4).equals("echo") ) {
+                System.out.println(string.substring(6));
+            }
+
         }
     }
 }
