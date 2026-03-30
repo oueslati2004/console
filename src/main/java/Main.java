@@ -7,10 +7,15 @@ public class Main {
         while(true) {
             System.out.print("$ ");
             String string = sc.nextLine();
-            if(string.trim().substring(0, 4).equals("echo") ) {
-                System.out.println(string.substring(6));
+            if(string.trim().equals("exit")) {
+                break;
             }
-
+            if(string.trim().length() >= 4 && string.trim().substring(0, 4).equals("echo") ) {
+                System.out.println(string.substring(5));
+            }
+            else if(!string.trim().isEmpty()) {
+                System.out.println(string.trim() + ": command not found");
+            }
         }
     }
 }
