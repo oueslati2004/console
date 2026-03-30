@@ -8,7 +8,7 @@ public class Main {
             System.out.print("$ ");
             String string = sc.nextLine();
             if(string.trim().substring(0, 4).equals("echo") ) {
-                System.out.println(string.substring(6));
+                System.out.println(string.substring(5));
             }
 
         }
