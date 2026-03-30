@@ -12,6 +12,23 @@ public class Main {
                 if (string.trim().substring(0, 4).equals("echo")) {
                     System.out.println(string.substring(5));
                 }
+                else if (string.trim().substring(0, 4).equals("type")) {
+                        String command = string.substring(5);
+                        switch (command) {
+                            case "echo":
+                                System.out.println("echo is a shell builtin" );
+                                break;
+                            case "exit":
+                                System.out.println("exit is a shell builtin");
+                                break;
+                            case "type":
+                                System.out.println("type is a shell builtin");
+                                break;
+                            default:
+                                System.out.println(command+": command not found");
+                        }
+                    }
+
                 else{System.out.println(string+": command not found");}
             }catch(StringIndexOutOfBoundsException e) {System.out.println(string+": command not found");}
 
