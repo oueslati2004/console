@@ -7,9 +7,14 @@ public class Main {
         while(true) {
             System.out.print("$ ");
             String string = sc.nextLine();
-            if(string.trim().substring(0, 4).equals("echo") ) {
-                System.out.println(string.substring(5));
-            }
+            if(string.equals("exit")) {break;}
+            try {
+                if (string.trim().substring(0, 4).equals("echo")) {
+                    System.out.println(string.substring(5));
+                }
+                else{System.out.println(string+": command not found");}
+            }catch(StringIndexOutOfBoundsException e) {System.out.println(string+": command not found");}
+
 
         }
     }
