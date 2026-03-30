@@ -25,14 +25,12 @@ public class Main {
                                 System.out.println("type is a shell builtin");
                                 break;
                             default:
-                                System.out.println(command+": command not found");
+                                System.out.println(command+": not found");
                         }
                     }
 
-                else{System.out.println(string+": command not found");}
-            }catch(StringIndexOutOfBoundsException e) {System.out.println(string+": command not found");}
-
-
+                else{System.out.println(string+": not found");}
+            }catch(StringIndexOutOfBoundsException e) {System.out.println(string+": not found");}
         }
     }
 }
