@@ -1,29 +1,11 @@
 import java.io.File;
-import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        ArrayList<StringBuilder> DirList=new ArrayList<>();
-        int i=0;
-        int j=0;
-        while(i<args.length){
-            StringBuilder dir= new StringBuilder("");
-          while(args[i].charAt(j)!=File.pathSeparatorChar){
-              dir.append(args[i].charAt(j));
-              j++;
-              if(args[i].length()-1<j){
-                  j=0;
-                  i++;
-                  dir.append(" ");
-              }
-          }
-          i++;
-          j=0;
-          DirList.add(dir);
-        }
-        //DirList.forEach(s->System.out.println(s));
-        File file;
+        String pathEnv = System.getenv("PATH");
+        String[] dirList = pathEnv.split(File.pathSeparator);
+
         Scanner sc = new Scanner(System.in);
         while(true) {
             System.out.print("$ ");
@@ -48,10 +30,9 @@ public class Main {
                                 break;
                             default:
                                 Boolean find = false;
-                                for(StringBuilder s:DirList){
-                                    File f=new File(s.toString());
-                                    if(Solution.search(f,command)){
-                                        System.out.println(command+" is " +f.getAbsoluteFile()+"\\" +command);
+                                for(String dir:dirList){
+                                    if(Solution.search(dir, command)){
+                                        System.out.println(command+" is "+new File(dir, command).getAbsolutePath());
                                         find=true;
                                         break;
 
