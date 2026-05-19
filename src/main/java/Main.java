@@ -46,7 +46,7 @@ public class Main {
                             for (String dir : dirList) {
                                 File f = new File(dir, command); // proper path joining
                                 if (f.exists() && f.canExecute()) {
-                                    executecom(f.getAbsolutePath());
+                                    System.out.println(command + " is " + f.getAbsolutePath());
                                     found = true;
                                     break;
                                 }
@@ -60,7 +60,22 @@ public class Main {
                     // do nothing
 
                 } else {
-                    System.out.println(trimmed.split("\\s+")[0] + ": command not found");
+                    String[] parts = trimmed.split("\\s+");
+                    String command = parts[0];
+                    boolean found = false;
+                    
+                    for (String dir : dirList) {
+                        File f = new File(dir, command);
+                        if (f.exists() && f.canExecute()) {
+                            executecom(f.getAbsolutePath(), parts);
+                            found = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!found) {
+                        System.out.println(command + ": command not found");
+                    }
                 }
 
             } catch (StringIndexOutOfBoundsException e) {
@@ -68,23 +83,20 @@ public class Main {
             }
         }
     }
-    public static void executecom(String fpath){
+    public static void executecom(String fpath, String[] parts){
         try {
-            // Path to the executable
+            ArrayList<String> cmdList = new ArrayList<>();
+            for (int i = 0; i < parts.length; i++) {
+                cmdList.add(parts[i]);
+            }
 
+            ProcessBuilder pb = new ProcessBuilder(cmdList);
 
-            ProcessBuilder pb = new ProcessBuilder(fpath,"arg1","arg2");
-
-            // Optional: inherit console output
             pb.inheritIO();
 
-            // Start the process
             Process process = pb.start();
 
-            // Wait for it to finish
             int exitCode = process.waitFor();
-
-
 
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
