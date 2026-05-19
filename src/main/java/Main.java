@@ -4,72 +4,68 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        ArrayList<StringBuilder> DirList=new ArrayList<>();
-        int i=0;
-        int j=0;
-        while(i<args.length){
-            StringBuilder dir= new StringBuilder("");
-          while(args[i].charAt(j)!=File.pathSeparatorChar){
-              dir.append(args[i].charAt(j));
-              j++;
-              if(args[i].length()-1<j){
-                  j=0;
-                  i++;
-                  dir.append(" ");
-              }
-          }
-          i++;
-          j=0;
-          DirList.add(dir);
+        // PATH is passed as a single env string like "/usr/bin:/usr/local/bin"
+        // Get it from the environment instead of args
+        String pathEnv = System.getenv("PATH");
+        ArrayList<String> dirList = new ArrayList<>();
+
+        if (pathEnv != null && !pathEnv.isEmpty()) {
+            String[] dirs = pathEnv.split(File.pathSeparator); // ":" on Linux, ";" on Windows
+            for (String dir : dirs) {
+                dirList.add(dir);
+            }
         }
-        //DirList.forEach(s->System.out.println(s));
-        File file;
+
         Scanner sc = new Scanner(System.in);
-        while(true) {
+        while (true) {
             System.out.print("$ ");
-            String string = sc.nextLine();
-            if(string.equals("exit")) {break;}
+            String input = sc.nextLine();
+
+            if (input.equals("exit 0") || input.equals("exit")) {
+                break;
+            }
+
             try {
-                if (string.trim().substring(0, 4).equals("echo")) {
-                    System.out.println(string.substring(5));
-                }
-                else if (string.trim().substring(0, 4).equals("type")) {
-                        String command = string.substring(5);
+                String trimmed = input.trim();
 
-                        switch (command) {
-                            case "echo":
-                                System.out.println("echo is a shell builtin" );
-                                break;
-                            case "exit":
-                                System.out.println("exit is a shell builtin");
-                                break;
-                            case "type":
-                                System.out.println("type is a shell builtin");
-                                break;
-                            default:
-                                Boolean find = false;
-                                for(StringBuilder s:DirList){
-                                    File f=new File(s.toString());
-                                    if(Solution.search(f,command)){
-                                        System.out.println(command+" is " +f.getAbsoluteFile()+"\\" +command);
-                                        find=true;
-                                        break;
+                if (trimmed.startsWith("echo ")) {
+                    System.out.println(trimmed.substring(5));
 
-                                    }
+                } else if (trimmed.startsWith("type ")) {
+                    String command = trimmed.substring(5).trim();
+
+                    switch (command) {
+                        case "echo":
+                        case "exit":
+                        case "type":
+                            System.out.println(command + " is a shell builtin");
+                            break;
+                        default:
+                            boolean found = false;
+                            for (String dir : dirList) {
+                                File f = new File(dir, command); // proper path joining
+                                if (f.exists() && f.canExecute()) {
+                                    // Use getCanonicalPath for clean absolute path
+                                    System.out.println(command + " is " + f.getCanonicalPath());
+                                    found = true;
+                                    break;
                                 }
-
-                                if(!find){
-                                    System.out.println(command+": not found");
-                                }
-
-                        }
+                            }
+                            if (!found) {
+                                System.out.println(command + ": not found");
+                            }
                     }
 
-                else{System.out.println(string+": command not found");}
-            }catch(StringIndexOutOfBoundsException e) {System.out.println(string+": command not found");}
+                } else if (trimmed.isEmpty()) {
+                    // do nothing
 
+                } else {
+                    System.out.println(trimmed.split("\\s+")[0] + ": command not found");
+                }
 
+            } catch (StringIndexOutOfBoundsException e) {
+                System.out.println(input + ": command not found");
+            }
         }
     }
-
 }
