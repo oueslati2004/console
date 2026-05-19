@@ -45,8 +45,8 @@ public class Main {
                             for (String dir : dirList) {
                                 File f = new File(dir, command); // proper path joining
                                 if (f.exists() && f.canExecute()) {
-                                    // Use getCanonicalPath for clean absolute path
-                                    System.out.println(command + " is " + f.getCanonicalPath());
+                                    // Use getAbsolutePath for clean absolute path without resolving symlinks
+                                    System.out.println(command + " is " + f.getAbsolutePath());
                                     found = true;
                                     break;
                                 }
