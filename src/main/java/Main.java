@@ -1,4 +1,5 @@
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -45,8 +46,7 @@ public class Main {
                             for (String dir : dirList) {
                                 File f = new File(dir, command); // proper path joining
                                 if (f.exists() && f.canExecute()) {
-                                    // Use getCanonicalPath for clean absolute path
-                                    System.out.println(command + " is " + f.getAbsolutePath());
+                                    executecom(f.getAbsolutePath());
                                     found = true;
                                     break;
                                 }
@@ -66,6 +66,28 @@ public class Main {
             } catch (StringIndexOutOfBoundsException e) {
                 System.out.println(input + ": command not found");
             }
+        }
+    }
+    public static void executecom(String fpath){
+        try {
+            // Path to the executable
+
+
+            ProcessBuilder pb = new ProcessBuilder(fpath,"arg1","arg2");
+
+            // Optional: inherit console output
+            pb.inheritIO();
+
+            // Start the process
+            Process process = pb.start();
+
+            // Wait for it to finish
+            int exitCode = process.waitFor();
+
+
+
+        } catch (IOException | InterruptedException e) {
+            e.printStackTrace();
         }
     }
 }
