@@ -43,7 +43,6 @@ public class Main {
                             for (String dir : dirList) {
                                 File f = new File(dir, command);
                                 if (f.exists() && f.canExecute()) {
-                                    // FIX 1: print the path, don't execute it
                                     System.out.println(command + " is " + dir + File.separator + command);
                                     found = true;
                                     break;
@@ -58,7 +57,6 @@ public class Main {
                     // do nothing
 
                 } else {
-                    // FIX 2: try to find and run the command as an external program
                     String[] parts = trimmed.split("\\s+");
                     String command = parts[0];
                     boolean found = false;
@@ -66,7 +64,7 @@ public class Main {
                     for (String dir : dirList) {
                         File f = new File(dir, command);
                         if (f.exists() && f.canExecute()) {
-                            executecom(f.getAbsolutePath(), parts); // pass all parts
+                            executecom(f.getAbsolutePath(), parts);
                             found = true;
                             break;
                         }
@@ -82,19 +80,19 @@ public class Main {
         }
     }
 
-    // FIX 3: accept the full args array from user input
     public static void executecom(String fpath, String[] inputParts) {
         try {
-            // Build command: ["/bin/cat", "arg1", "arg2", ...]
-            // inputParts[0] is the command name, replace it with the full path
-            String[] command = new String[inputParts.length];
-            command[0] = fpath;
-            for (int i = 1; i < inputParts.length; i++) {
-                command[i] = inputParts[i];
+            StringBuilder cmdBuilder = new StringBuilder("exec ");
+            for (int i = 0; i < inputParts.length; i++) {
+                if (i > 0) {
+                    cmdBuilder.append(" ");
+                }
+                cmdBuilder.append("\"").append(inputParts[i]).append("\"");
             }
 
-            ProcessBuilder pb = new ProcessBuilder(command);
-            pb.inheritIO(); // pipes stdout/stderr to our shell's console
+            String[] shellCmd = {"/bin/sh", "-c", cmdBuilder.toString()};
+            ProcessBuilder pb = new ProcessBuilder(shellCmd);
+            pb.inheritIO();
             Process process = pb.start();
             process.waitFor();
 
