@@ -5,14 +5,11 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        // PATH is passed as a single env string like "/usr/bin:/usr/local/bin"
-        // Get it from the environment instead of args
         String pathEnv = System.getenv("PATH");
         ArrayList<String> dirList = new ArrayList<>();
 
         if (pathEnv != null && !pathEnv.isEmpty()) {
-            String[] dirs = pathEnv.split(File.pathSeparator); // ":" on Linux, ";" on Windows
-            for (String dir : dirs) {
+            for (String dir : pathEnv.split(File.pathSeparator)) {
                 dirList.add(dir);
             }
         }
@@ -44,9 +41,10 @@ public class Main {
                         default:
                             boolean found = false;
                             for (String dir : dirList) {
-                                File f = new File(dir, command); // proper path joining
+                                File f = new File(dir, command);
                                 if (f.exists() && f.canExecute()) {
-                                    executecom(f.getAbsolutePath());
+                                    // FIX 1: print the path, don't execute it
+                                    System.out.println(command + " is " + dir + File.separator + command);
                                     found = true;
                                     break;
                                 }
@@ -60,7 +58,22 @@ public class Main {
                     // do nothing
 
                 } else {
-                    System.out.println(trimmed.split("\\s+")[0] + ": command not found");
+                    // FIX 2: try to find and run the command as an external program
+                    String[] parts = trimmed.split("\\s+");
+                    String command = parts[0];
+                    boolean found = false;
+
+                    for (String dir : dirList) {
+                        File f = new File(dir, command);
+                        if (f.exists() && f.canExecute()) {
+                            executecom(f.getAbsolutePath(), parts); // pass all parts
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        System.out.println(command + ": command not found");
+                    }
                 }
 
             } catch (StringIndexOutOfBoundsException e) {
@@ -68,23 +81,22 @@ public class Main {
             }
         }
     }
-    public static void executecom(String fpath){
+
+    // FIX 3: accept the full args array from user input
+    public static void executecom(String fpath, String[] inputParts) {
         try {
-            // Path to the executable
+            // Build command: ["/bin/cat", "arg1", "arg2", ...]
+            // inputParts[0] is the command name, replace it with the full path
+            String[] command = new String[inputParts.length];
+            command[0] = fpath;
+            for (int i = 1; i < inputParts.length; i++) {
+                command[i] = inputParts[i];
+            }
 
-
-            ProcessBuilder pb = new ProcessBuilder(fpath,"arg1","arg2");
-
-            // Optional: inherit console output
-            pb.inheritIO();
-
-            // Start the process
+            ProcessBuilder pb = new ProcessBuilder(command);
+            pb.inheritIO(); // pipes stdout/stderr to our shell's console
             Process process = pb.start();
-
-            // Wait for it to finish
-            int exitCode = process.waitFor();
-
-
+            process.waitFor();
 
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
