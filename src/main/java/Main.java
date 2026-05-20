@@ -85,15 +85,19 @@ public class Main {
     // FIX 3: accept the full args array from user input
     public static void executecom(String fpath, String[] inputParts) {
         try {
-            // Build command: ["/bin/cat", "arg1", "arg2", ...]
-            // inputParts[0] is the command name, replace it with the full path
-            String[] command = new String[inputParts.length];
-            command[0] = fpath;
-            for (int i = 1; i < inputParts.length; i++) {
-                command[i] = inputParts[i];
+            // Execute through shell so argv[0] is program name, not full path
+            // Build command like: /bin/sh -c "exec program_name arg1 arg2"
+            StringBuilder cmdBuilder = new StringBuilder("exec ");
+            for (int i = 0; i < inputParts.length; i++) {
+                if (i > 0) {
+                    cmdBuilder.append(" ");
+                }
+                // Quote arguments to handle spaces
+                cmdBuilder.append("\"").append(inputParts[i]).append("\"");
             }
 
-            ProcessBuilder pb = new ProcessBuilder(command);
+            String[] shellCmd = {"/bin/sh", "-c", cmdBuilder.toString()};
+            ProcessBuilder pb = new ProcessBuilder(shellCmd);
             pb.inheritIO(); // pipes stdout/stderr to our shell's console
             Process process = pb.start();
             process.waitFor();
