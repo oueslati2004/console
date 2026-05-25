@@ -1,5 +1,6 @@
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -29,10 +30,16 @@ public class Main {
                 if (trimmed.startsWith("echo ")) {
                     System.out.println(trimmed.substring(5));
 
-                } else if (trimmed.startsWith("type ")) {
+
+                }
+                else if (trimmed.startsWith("pwd")) {
+                    System.out.println(Paths.get("").toAbsolutePath().toString());
+                }
+                else if (trimmed.startsWith("type ")) {
                     String command = trimmed.substring(5).trim();
 
                     switch (command) {
+                        case "pwd":
                         case "echo":
                         case "exit":
                         case "type":
@@ -54,10 +61,12 @@ public class Main {
                             }
                     }
 
-                } else if (trimmed.isEmpty()) {
+                }
+                else if (trimmed.isEmpty()) {
                     // do nothing
 
-                } else {
+                }
+                else {
                     // FIX 2: try to find and run the command as an external program
                     String[] parts = trimmed.split("\\s+");
                     String command = parts[0];
@@ -85,8 +94,7 @@ public class Main {
     // FIX 3: accept the full args array from user input
     public static void executecom(String fpath, String[] inputParts) {
         try {
-            // Build command: ["/bin/cat", "arg1", "arg2", ...]
-            // inputParts[0] is the command name, replace it with the full path
+
 
 
             ProcessBuilder pb = new ProcessBuilder(inputParts);
