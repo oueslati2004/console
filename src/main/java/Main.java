@@ -34,7 +34,7 @@ public class Main {
                         pwdEnv = path;
                     }
                     else{
-                        System.out.println("cd: "+path+":No such file or directory");
+                        System.out.println("cd: "+path+": No such file or directory");
                     }
 
                 }
