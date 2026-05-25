@@ -87,13 +87,9 @@ public class Main {
         try {
             // Build command: ["/bin/cat", "arg1", "arg2", ...]
             // inputParts[0] is the command name, replace it with the full path
-            String[] command = new String[inputParts.length];
-            command[0] = fpath;
-            for (int i = 1; i < inputParts.length; i++) {
-                command[i] = inputParts[i];
-            }
 
-            ProcessBuilder pb = new ProcessBuilder(command);
+
+            ProcessBuilder pb = new ProcessBuilder(inputParts);
             pb.inheritIO(); // pipes stdout/stderr to our shell's console
             Process process = pb.start();
             process.waitFor();
