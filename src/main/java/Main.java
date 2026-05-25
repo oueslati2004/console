@@ -66,7 +66,7 @@ public class Main {
                     for (String dir : dirList) {
                         File f = new File(dir, command);
                         if (f.exists() && f.canExecute()) {
-                            executecom(f.getAbsolutePath(), parts); // pass all parts
+                            executecom(f.getName(), parts); // pass all parts
                             found = true;
                             break;
                         }
