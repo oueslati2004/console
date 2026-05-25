@@ -7,6 +7,7 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) throws Exception {
         String pathEnv = System.getenv("PATH");
+        String pwdEnv = Paths.get("").toAbsolutePath().toString();
         ArrayList<String> dirList = new ArrayList<>();
 
         if (pathEnv != null && !pathEnv.isEmpty()) {
@@ -26,14 +27,25 @@ public class Main {
 
             try {
                 String trimmed = input.trim();
+                if (trimmed.startsWith("cd ")) {
+                    String path = trimmed.substring(3);
+                    File f = new File(path);
+                    if (f.exists()) {
+                        pwdEnv = path;
+                    }
+                    else{
+                        System.out.println("cd:"+path+":No such file or directory");
+                    }
 
-                if (trimmed.startsWith("echo ")) {
+                }
+
+                else if (trimmed.startsWith("echo ")) {
                     System.out.println(trimmed.substring(5));
 
 
                 }
                 else if (trimmed.startsWith("pwd")) {
-                    System.out.println(Paths.get("").toAbsolutePath().toString());
+                    System.out.println(pwdEnv);
                 }
                 else if (trimmed.startsWith("type ")) {
                     String command = trimmed.substring(5).trim();
